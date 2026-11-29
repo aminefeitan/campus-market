@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:campusmarket_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql
+
+campusmarket:
+  demo:
+    seed: false
+  storage:
+    upload-dir: ${java.io.tmpdir}/campusmarket-test-uploads
+  admin:
+    nom: Admin Test
+    email: admin.test@ensiad.ma
+    password: AdminTestPassword123!
+    telephone: "+212600000001"

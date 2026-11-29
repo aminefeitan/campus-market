@@ -1,0 +1,14 @@
+com\ensiad\campusmarket\service\StatsServiceTest.class
+com\ensiad\campusmarket\config\DemoDataInitializerTest.class
+com\ensiad\campusmarket\service\SignalementServiceTest.class
+com\ensiad\campusmarket\service\AuthServiceTest.class
+com\ensiad\campusmarket\controller\AuthAndProfilControllerIntegrationTest.class
+com\ensiad\campusmarket\service\ProfilServiceTest.class
+com\ensiad\campusmarket\controller\ModerationControllerIntegrationTest.class
+com\ensiad\campusmarket\service\PhotoStorageServiceTest.class
+com\ensiad\campusmarket\CampusMarketPhase0IntegrationTest.class
+com\ensiad\campusmarket\config\AdminInitializerTest.class
+com\ensiad\campusmarket\controller\StatsControllerIntegrationTest.class
+com\ensiad\campusmarket\service\AnnonceServiceTest.class
+com\ensiad\campusmarket\controller\AnnonceControllerIntegrationTest.class
+com\ensiad\campusmarket\service\ModerationServiceRollbackTest.class
