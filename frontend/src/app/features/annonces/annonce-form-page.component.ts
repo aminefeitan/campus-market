@@ -7,6 +7,8 @@ import { forkJoin, of } from 'rxjs';
 import {
   AnnonceResponse,
   CategorieResponse,
+  ETAT_PRODUIT_LABELS,
+  EtatProduit,
   applyServerErrorsToForm,
   extractApiError,
 } from '../../core/models/api.models';
@@ -104,7 +106,7 @@ export interface SelectedPhotoPreview {
               [error]="fieldError('titre')"
             />
 
-            <div class="grid gap-5 sm:grid-cols-2">
+            <div class="grid gap-5 sm:grid-cols-3">
               <cm-select
                 label="Catégorie"
                 placeholder="Sélectionnez une catégorie"
@@ -114,8 +116,16 @@ export interface SelectedPhotoPreview {
                 [error]="fieldError('categorieId')"
               />
 
+              <cm-select
+                label="État du produit"
+                placeholder="Sélectionnez l'état"
+                [options]="etatProduitOptions"
+                [required]="true"
+                formControlName="etatProduit"
+              />
+
               <cm-input
-                label="Prix (DH)"
+                label="Prix (MAD)"
                 type="number"
                 placeholder="150"
                 [min]="0.01"
@@ -302,9 +312,14 @@ export class AnnonceFormPageComponent implements OnInit, OnDestroy {
     { label: 'Mon profil', route: '/profil' },
   ];
 
+  readonly etatProduitOptions: SelectOption[] = (Object.keys(ETAT_PRODUIT_LABELS) as EtatProduit[]).map(
+    (key) => ({ value: key, label: ETAT_PRODUIT_LABELS[key] })
+  );
+
   readonly form = this.fb.nonNullable.group({
     titre: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(100)]],
     categorieId: ['', [Validators.required]],
+    etatProduit: ['BON_ETAT' as EtatProduit, [Validators.required]],
     prix: ['', [Validators.required, Validators.min(0.01), Validators.max(99999999.99)]],
     description: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]],
   });
@@ -345,6 +360,7 @@ export class AnnonceFormPageComponent implements OnInit, OnDestroy {
             this.form.patchValue({
               titre: annonce.titre,
               categorieId: String(annonce.categorie.id),
+              etatProduit: annonce.etatProduit ?? 'BON_ETAT',
               prix: String(annonce.prix),
               description: annonce.description,
             });
@@ -482,6 +498,7 @@ export class AnnonceFormPageComponent implements OnInit, OnDestroy {
       description: raw.description.trim(),
       prix: Number(raw.prix),
       categorieId: Number(raw.categorieId),
+      etatProduit: raw.etatProduit,
     };
 
     this.submitting.set(true);

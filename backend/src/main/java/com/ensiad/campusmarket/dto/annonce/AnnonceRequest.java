@@ -1,5 +1,6 @@
 package com.ensiad.campusmarket.dto.annonce;
 
+import com.ensiad.campusmarket.domain.enums.EtatProduit;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -23,6 +24,8 @@ public record AnnonceRequest(
         BigDecimal prix,
 
         @NotNull(message = "La catégorie est obligatoire.")
-        Long categorieId
+        Long categorieId,
+
+        EtatProduit etatProduit
 ) {
 }

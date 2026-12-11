@@ -49,7 +49,7 @@ const PHONE_PATTERN = /^[+0-9\s.-]{6,25}$/;
             </div>
             @if (profil(); as user) {
               <cm-badge [variant]="user.role === 'ROLE_ADMIN' ? 'primary' : 'accent'">
-                {{ user.role === 'ROLE_ADMIN' ? 'Administrateur' : 'Étudiant ENSIAD' }}
+                {{ user.role === 'ROLE_ADMIN' ? 'Administrateur' : 'Étudiant ENSIASD' }}
               </cm-badge>
             }
           </div>

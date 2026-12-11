@@ -32,9 +32,17 @@ export class AuthService {
     }
     try {
       await firstValueFrom(this.ensureCsrfToken().pipe(catchError(() => of(void 0))));
+      const tabToken = sessionStorage.getItem('cm_tab_token');
+      if (!tabToken) {
+        this.currentUser.set(null);
+        return;
+      }
       const user = await firstValueFrom(
         this.http.get<UtilisateurResponse>('/api/auth/me').pipe(catchError(() => of(null)))
       );
+      if (!user) {
+        sessionStorage.removeItem('cm_tab_token');
+      }
       this.currentUser.set(user);
     } finally {
       this.initialized.set(true);
@@ -53,16 +61,25 @@ export class AuthService {
 
   login(payload: LoginRequest): Observable<UtilisateurResponse> {
     return this.ensureCsrfToken().pipe(
-      switchMap(() => this.http.post<UtilisateurResponse>('/api/auth/login', payload)),
+      switchMap(() =>
+        this.http.post<UtilisateurResponse>('/api/auth/login', payload, { observe: 'response' })
+      ),
+      map((res) => {
+        const tabToken = res.headers.get('X-CM-Tab-Token');
+        if (tabToken) {
+          sessionStorage.setItem('cm_tab_token', tabToken);
+        }
+        return res.body as UtilisateurResponse;
+      }),
       tap((user) => this.currentUser.set(user))
     );
   }
 
   logout(): Observable<void> {
     return this.http.post<void>('/api/auth/logout', {}).pipe(
-      tap(() => this.currentUser.set(null)),
+      tap(() => this.clearSessionLocally()),
       catchError(() => {
-        this.currentUser.set(null);
+        this.clearSessionLocally();
         return of(void 0);
       })
     );
@@ -81,6 +98,7 @@ export class AuthService {
   }
 
   clearSessionLocally(): void {
+    sessionStorage.removeItem('cm_tab_token');
     this.currentUser.set(null);
   }
 }

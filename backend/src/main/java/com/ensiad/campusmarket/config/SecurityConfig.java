@@ -4,6 +4,7 @@ import com.ensiad.campusmarket.security.BannedUserFilter;
 import com.ensiad.campusmarket.security.CsrfCookieFilter;
 import com.ensiad.campusmarket.security.RestAccessDeniedHandler;
 import com.ensiad.campusmarket.security.RestAuthenticationEntryPoint;
+import com.ensiad.campusmarket.security.TabTokenAuthFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,16 +40,19 @@ import java.util.List;
 public class SecurityConfig {
 
     private final BannedUserFilter bannedUserFilter;
+    private final TabTokenAuthFilter tabTokenAuthFilter;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
     private final List<String> allowedOrigins;
 
     public SecurityConfig(
             BannedUserFilter bannedUserFilter,
+            TabTokenAuthFilter tabTokenAuthFilter,
             RestAuthenticationEntryPoint authenticationEntryPoint,
             RestAccessDeniedHandler accessDeniedHandler,
             @Value("${campusmarket.cors.allowed-origins:http://localhost:4200}") String allowedOriginsRaw) {
         this.bannedUserFilter = bannedUserFilter;
+        this.tabTokenAuthFilter = tabTokenAuthFilter;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
         this.allowedOrigins = Arrays.stream(allowedOriginsRaw.split(","))
@@ -87,7 +91,8 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "X-Requested-With", "Accept", "Origin"));
+        config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "X-CM-Tab-Token", "X-Requested-With", "Accept", "Origin"));
+        config.setExposedHeaders(List.of("X-CM-Tab-Token"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 
@@ -126,11 +131,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categories", "/api/stats/public", "/photos/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/annonces", "/api/annonces/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/annonces", "/api/annonces/*", "/api/annonces/*/avis").permitAll()
                         .requestMatchers("/api/admin/**", "/api/stats/admin").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(new CsrfCookieFilter(), CsrfFilter.class)
-                .addFilterAfter(bannedUserFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterAfter(bannedUserFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(tabTokenAuthFilter, BannedUserFilter.class);
 
         return http.build();
     }

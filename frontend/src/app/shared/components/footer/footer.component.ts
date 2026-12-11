@@ -16,11 +16,11 @@ import { RouterLink } from '@angular/router';
                 CM
               </span>
               <span class="text-base font-extrabold text-slate-900 dark:text-white">
-                CampusMarket ENSIAD
+                CampusMarket ENSIASD
               </span>
             </div>
             <p class="mt-3 max-w-xs text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              La plateforme d'achat et de vente de seconde main dédiée aux étudiants du campus ENSIAD.
+              La plateforme d'achat et de vente de seconde main dédiée aux étudiants du campus ENSIASD.
             </p>
           </div>
 
@@ -54,7 +54,7 @@ import { RouterLink } from '@angular/router';
         </div>
 
         <div class="mt-8 border-t border-slate-100 pt-6 text-xs text-slate-400 dark:border-slate-800">
-          © {{ year }} CampusMarket — ENSIAD · Projet Gestion de Projet & Génie Logiciel
+          © {{ year }} CampusMarket — ENSIASD · Projet Gestion de Projet & Génie Logiciel
         </div>
       </div>
     </footer>

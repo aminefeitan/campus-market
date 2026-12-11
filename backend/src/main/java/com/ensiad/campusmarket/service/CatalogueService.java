@@ -1,6 +1,8 @@
 package com.ensiad.campusmarket.service;
 
 import com.ensiad.campusmarket.domain.entity.Annonce;
+import com.ensiad.campusmarket.domain.entity.ConsultationAnnonce;
+import com.ensiad.campusmarket.domain.entity.Etudiant;
 import com.ensiad.campusmarket.domain.enums.StatutModeration;
 import com.ensiad.campusmarket.dto.annonce.AnnonceResponse;
 import com.ensiad.campusmarket.dto.catalogue.CataloguePageResponse;
@@ -8,6 +10,8 @@ import com.ensiad.campusmarket.dto.catalogue.Filtre;
 import com.ensiad.campusmarket.dto.error.FieldErrorDetail;
 import com.ensiad.campusmarket.exception.BusinessException;
 import com.ensiad.campusmarket.repository.AnnonceRepository;
+import com.ensiad.campusmarket.repository.ConsultationAnnonceRepository;
+import com.ensiad.campusmarket.repository.EtudiantRepository;
 import com.ensiad.campusmarket.repository.specification.AnnonceSpecification;
 import com.ensiad.campusmarket.security.CustomUserDetails;
 import org.springframework.data.domain.Page;
@@ -20,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -34,9 +39,16 @@ public class CatalogueService {
     );
 
     private final AnnonceRepository annonceRepository;
+    private final ConsultationAnnonceRepository consultationAnnonceRepository;
+    private final EtudiantRepository etudiantRepository;
 
-    public CatalogueService(AnnonceRepository annonceRepository) {
+    public CatalogueService(
+            AnnonceRepository annonceRepository,
+            ConsultationAnnonceRepository consultationAnnonceRepository,
+            EtudiantRepository etudiantRepository) {
         this.annonceRepository = annonceRepository;
+        this.consultationAnnonceRepository = consultationAnnonceRepository;
+        this.etudiantRepository = etudiantRepository;
     }
 
     @Transactional(readOnly = true)
@@ -75,7 +87,7 @@ public class CatalogueService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AnnonceResponse getDetailAnnonce(Long id, CustomUserDetails principal) {
         Annonce annonce = annonceRepository.findWithDetailsById(id)
                 .orElseThrow(() -> new BusinessException(
@@ -103,7 +115,36 @@ public class CatalogueService {
             );
         }
 
+        if (annonce.getStatutModeration() == StatutModeration.VALIDEE && !annonce.getVendeur().isBanni() && !isOwner) {
+            annonceRepository.incrementNombreVues(id);
+            annonce.setNombreVues(annonce.getNombreVues() + 1);
+
+            if (principal != null && "ETUDIANT".equals(principal.getRole())) {
+                enregistrerConsultation(principal.getId(), annonce);
+            }
+        }
+
         return AnnonceResponse.from(annonce);
+    }
+
+    private void enregistrerConsultation(Long etudiantId, Annonce annonce) {
+        ConsultationAnnonce consultation = consultationAnnonceRepository
+                .findByEtudiantIdAndAnnonceId(etudiantId, annonce.getId())
+                .orElse(null);
+
+        if (consultation != null) {
+            consultation.setDateConsultation(Instant.now());
+            consultationAnnonceRepository.save(consultation);
+        } else {
+            Etudiant etudiant = etudiantRepository.findById(etudiantId).orElse(null);
+            if (etudiant != null) {
+                ConsultationAnnonce nouvelle = new ConsultationAnnonce();
+                nouvelle.setEtudiant(etudiant);
+                nouvelle.setAnnonce(annonce);
+                nouvelle.setDateConsultation(Instant.now());
+                consultationAnnonceRepository.save(nouvelle);
+            }
+        }
     }
 
     private void validateFiltre(Filtre filtre) {

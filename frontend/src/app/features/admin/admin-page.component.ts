@@ -6,6 +6,7 @@ import { BaseChartDirective } from 'ng2-charts';
 import { forkJoin, Observable } from 'rxjs';
 import {
   AdminStatsResponse,
+  AdminUserResponse,
   AnnonceResponse,
   DecisionModeration,
   SignalementAdminResponse,
@@ -27,10 +28,13 @@ import {
   SidebarNavItem,
 } from '../../shared/layout/dashboard-layout/dashboard-layout.component';
 
+type AdminActionType = DecisionModeration | 'SUPPRIMER' | 'BANNIR_USER' | 'DEBANNIR_USER';
+
 interface PendingDecisionAction {
-  targetType: 'SIGNALEMENT' | 'ANNONCE';
+  targetType: 'SIGNALEMENT' | 'ANNONCE' | 'UTILISATEUR';
   targetId: number;
-  decision: DecisionModeration;
+  annonceId: number;
+  decision: AdminActionType;
   title: string;
   message: string;
   danger: boolean;
@@ -65,7 +69,7 @@ const MODERATION_LABELS: Record<string, string> = {
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <span class="inline-flex rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 dark:bg-primary-950/60 dark:text-primary-300">
-                Espace Modérateur ENSIAD
+                Espace Modérateur ENSIASD
               </span>
               <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Modération & Statistiques globales
@@ -202,6 +206,17 @@ const MODERATION_LABELS: Record<string, string> = {
               >
                 Annonces à modérer ({{ annoncesQueue().length }})
               </button>
+              <button
+                type="button"
+                (click)="activeQueue.set('UTILISATEURS')"
+                [class]="
+                  activeQueue() === 'UTILISATEURS'
+                    ? 'rounded-xl bg-primary-600 px-4 py-2 text-xs font-bold text-white shadow-soft'
+                    : 'rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
+                "
+              >
+                Utilisateurs ({{ utilisateurs().length }})
+              </button>
             </div>
 
             @if (activeQueue() === 'SIGNALEMENTS') {
@@ -229,7 +244,7 @@ const MODERATION_LABELS: Record<string, string> = {
                   Traités
                 </button>
               </div>
-            } @else {
+            } @else if (activeQueue() === 'ANNONCES') {
               <div class="flex gap-2">
                 @for (st of ['EN_ATTENTE', 'VALIDEE', 'REJETEE']; track st) {
                   <button
@@ -261,7 +276,7 @@ const MODERATION_LABELS: Record<string, string> = {
                 <div class="space-y-4">
                   @for (sig of signalements(); track sig.id) {
                     <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-                      <div class="space-y-1.5">
+                      <div class="min-w-0 flex-1 space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
                           <cm-badge variant="danger" size="sm">{{ sig.motif }}</cm-badge>
                           <cm-badge [variant]="sig.statut === 'OUVERT' ? 'warning' : 'accent'" size="sm">
@@ -286,7 +301,7 @@ const MODERATION_LABELS: Record<string, string> = {
                       </div>
 
                       @if (sig.statut === 'OUVERT') {
-                        <div class="flex flex-wrap gap-2">
+                        <div class="flex shrink-0 flex-wrap items-center gap-2 whitespace-nowrap lg:flex-nowrap">
                           <cm-button
                             variant="accent"
                             size="sm"
@@ -304,6 +319,13 @@ const MODERATION_LABELS: Record<string, string> = {
                           <cm-button
                             variant="danger"
                             size="sm"
+                            (clicked)="askSignalementDecision(sig, 'SUPPRIMER')"
+                          >
+                            Supprimer
+                          </cm-button>
+                          <cm-button
+                            variant="danger"
+                            size="sm"
                             (clicked)="askSignalementDecision(sig, 'BANNIR')"
                           >
                             Bannir vendeur
@@ -314,7 +336,7 @@ const MODERATION_LABELS: Record<string, string> = {
                   }
                 </div>
               }
-            } @else {
+            } @else if (activeQueue() === 'ANNONCES') {
               @if (annoncesQueue().length === 0) {
                 <cm-empty-state
                   title="Aucune annonce dans cette file"
@@ -324,7 +346,7 @@ const MODERATION_LABELS: Record<string, string> = {
                 <div class="space-y-4">
                   @for (annonce of annoncesQueue(); track annonce.id) {
                     <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-                      <div class="space-y-1">
+                      <div class="min-w-0 flex-1 space-y-1">
                         <div class="flex flex-wrap items-center gap-2">
                           <cm-badge [variant]="moderationBadgeVariant(annonce.statutModeration)" size="sm">
                             {{ moderationLabel(annonce.statutModeration) }}
@@ -342,7 +364,7 @@ const MODERATION_LABELS: Record<string, string> = {
                         </p>
                       </div>
 
-                      <div class="flex flex-wrap gap-2">
+                      <div class="flex shrink-0 flex-wrap items-center gap-2 whitespace-nowrap lg:flex-nowrap">
                         @if (annonce.statutModeration !== 'VALIDEE') {
                           <cm-button
                             variant="accent"
@@ -364,10 +386,63 @@ const MODERATION_LABELS: Record<string, string> = {
                         <cm-button
                           variant="danger"
                           size="sm"
+                          (clicked)="askAnnonceDecision(annonce, 'SUPPRIMER')"
+                        >
+                          Supprimer
+                        </cm-button>
+                        <cm-button
+                          variant="danger"
+                          size="sm"
                           (clicked)="askAnnonceDecision(annonce, 'BANNIR')"
                         >
                           Bannir vendeur
                         </cm-button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            } @else {
+              @if (utilisateurs().length === 0) {
+                <cm-empty-state
+                  title="Aucun utilisateur inscrit"
+                  description="Les comptes étudiants apparaîtront ici."
+                />
+              } @else {
+                <div class="space-y-3">
+                  @for (user of utilisateurs(); track user.id) {
+                    <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+                      <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-sm font-bold text-slate-900 dark:text-white">{{ user.nom }}</span>
+                          <cm-badge [variant]="user.banni ? 'danger' : 'accent'" size="sm">
+                            {{ user.banni ? 'Banni' : 'Actif' }}
+                          </cm-badge>
+                          <span class="text-xs text-slate-400">{{ user.filiere }} · {{ user.anneeScolaire }}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                          {{ user.email }} · {{ user.telephone }} · Inscrit le {{ formatDate(user.dateInscription) }}
+                        </p>
+                      </div>
+
+                      <div class="flex flex-wrap gap-2">
+                        @if (user.banni) {
+                          <cm-button
+                            variant="outline"
+                            size="sm"
+                            (clicked)="askUserAction(user, 'DEBANNIR_USER')"
+                          >
+                            Débannir
+                          </cm-button>
+                        } @else {
+                          <cm-button
+                            variant="danger"
+                            size="sm"
+                            (clicked)="askUserAction(user, 'BANNIR_USER')"
+                          >
+                            Bannir
+                          </cm-button>
+                        }
                       </div>
                     </div>
                   }
@@ -401,13 +476,14 @@ export class AdminPageComponent implements OnInit {
   readonly statsError = signal<string | null>(null);
   readonly stats = signal<AdminStatsResponse | null>(null);
 
-  readonly activeQueue = signal<'SIGNALEMENTS' | 'ANNONCES'>('SIGNALEMENTS');
+  readonly activeQueue = signal<'SIGNALEMENTS' | 'ANNONCES' | 'UTILISATEURS'>('SIGNALEMENTS');
   readonly signalementFilter = signal<StatutSignalement>('OUVERT');
   readonly annonceFilter = signal<StatutModeration>('EN_ATTENTE');
 
   readonly queueLoading = signal(true);
   readonly signalements = signal<SignalementAdminResponse[]>([]);
   readonly annoncesQueue = signal<AnnonceResponse[]>([]);
+  readonly utilisateurs = signal<AdminUserResponse[]>([]);
 
   readonly pendingAction = signal<PendingDecisionAction | null>(null);
   readonly decisionSubmitting = signal(false);
@@ -496,11 +572,13 @@ export class AdminPageComponent implements OnInit {
       stats: this.statsService.getAdminStats(),
       signalements: this.moderationService.listSignalements(this.signalementFilter()),
       annonces: this.moderationService.listAnnonces(this.annonceFilter()),
+      utilisateurs: this.moderationService.listUtilisateurs(),
     }).subscribe({
-      next: ({ stats, signalements, annonces }) => {
+      next: ({ stats, signalements, annonces, utilisateurs }) => {
         this.stats.set(stats);
         this.signalements.set(signalements);
         this.annoncesQueue.set(annonces);
+        this.utilisateurs.set(utilisateurs);
         this.statsLoading.set(false);
         this.queueLoading.set(false);
       },
@@ -544,10 +622,11 @@ export class AdminPageComponent implements OnInit {
     });
   }
 
-  askSignalementDecision(sig: SignalementAdminResponse, decision: DecisionModeration): void {
+  askSignalementDecision(sig: SignalementAdminResponse, decision: AdminActionType): void {
     this.pendingAction.set({
       targetType: 'SIGNALEMENT',
       targetId: sig.id,
+      annonceId: sig.annonceId,
       decision,
       title: this.decisionTitle(decision),
       message: this.decisionMessage(decision, sig.annonceTitre, sig.vendeurNom),
@@ -555,14 +634,27 @@ export class AdminPageComponent implements OnInit {
     });
   }
 
-  askAnnonceDecision(annonce: AnnonceResponse, decision: DecisionModeration): void {
+  askAnnonceDecision(annonce: AnnonceResponse, decision: AdminActionType): void {
     this.pendingAction.set({
       targetType: 'ANNONCE',
       targetId: annonce.id,
+      annonceId: annonce.id,
       decision,
       title: this.decisionTitle(decision),
       message: this.decisionMessage(decision, annonce.titre, annonce.vendeur.nom),
       danger: decision !== 'VALIDER',
+    });
+  }
+
+  askUserAction(user: AdminUserResponse, decision: 'BANNIR_USER' | 'DEBANNIR_USER'): void {
+    this.pendingAction.set({
+      targetType: 'UTILISATEUR',
+      targetId: user.id,
+      annonceId: 0,
+      decision,
+      title: this.decisionTitle(decision),
+      message: this.decisionMessage(decision, '', user.nom),
+      danger: decision === 'BANNIR_USER',
     });
   }
 
@@ -571,10 +663,18 @@ export class AdminPageComponent implements OnInit {
     if (!action) return;
 
     this.decisionSubmitting.set(true);
-    const call$: Observable<unknown> =
-      action.targetType === 'SIGNALEMENT'
-        ? this.moderationService.deciderSignalement(action.targetId, action.decision)
-        : this.moderationService.deciderAnnonce(action.targetId, action.decision);
+    let call$: Observable<unknown>;
+    if (action.decision === 'SUPPRIMER') {
+      call$ = this.moderationService.supprimerAnnonce(action.annonceId);
+    } else if (action.decision === 'BANNIR_USER') {
+      call$ = this.moderationService.bannirUtilisateur(action.targetId);
+    } else if (action.decision === 'DEBANNIR_USER') {
+      call$ = this.moderationService.debannirUtilisateur(action.targetId);
+    } else if (action.targetType === 'SIGNALEMENT') {
+      call$ = this.moderationService.deciderSignalement(action.targetId, action.decision);
+    } else {
+      call$ = this.moderationService.deciderAnnonce(action.targetId, action.decision);
+    }
 
     call$.subscribe({
       next: () => {
@@ -617,19 +717,24 @@ export class AdminPageComponent implements OnInit {
     return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
-  private decisionTitle(decision: DecisionModeration): string {
+  private decisionTitle(decision: AdminActionType): string {
     switch (decision) {
       case 'VALIDER':
         return "Valider l'annonce ?";
       case 'REJETER':
         return "Rejeter l'annonce ?";
+      case 'SUPPRIMER':
+        return "Supprimer l'annonce ?";
       case 'BANNIR':
+      case 'BANNIR_USER':
         return 'Bannir le vendeur ?';
+      case 'DEBANNIR_USER':
+        return "Réactiver le compte ?";
     }
   }
 
   private decisionMessage(
-    decision: DecisionModeration,
+    decision: AdminActionType,
     titre: string,
     vendeurNom: string
   ): string {
@@ -638,8 +743,13 @@ export class AdminPageComponent implements OnInit {
         return `L’annonce « ${titre} » sera rendue visible dans le catalogue public et les signalements associés seront clôturés.`;
       case 'REJETER':
         return `L’annonce « ${titre} » sera retirée du catalogue public et les signalements associés seront clôturés.`;
+      case 'SUPPRIMER':
+        return `L’annonce « ${titre} », ses photos et les signalements associés seront définitivement supprimés.`;
       case 'BANNIR':
+      case 'BANNIR_USER':
         return `Le compte de ${vendeurNom} sera suspendu, ses sessions actives invalidées et toutes ses annonces masquées du catalogue.`;
+      case 'DEBANNIR_USER':
+        return `Le compte de ${vendeurNom} sera réactivé et pourra à nouveau se connecter.`;
     }
   }
 }

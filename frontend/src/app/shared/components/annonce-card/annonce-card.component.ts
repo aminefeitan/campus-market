@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AnnonceResponse } from '../../../core/models/api.models';
+import { AnnonceResponse, ETAT_PRODUIT_LABELS } from '../../../core/models/api.models';
+import { FavorisService } from '../../../core/services/favoris.service';
 import { BadgeComponent, BadgeVariant } from '../badge/badge.component';
 
 @Component({
@@ -44,10 +45,23 @@ import { BadgeComponent, BadgeVariant } from '../badge/badge.component';
         </div>
 
         @if (annonce.etat !== 'DISPONIBLE') {
-          <div class="absolute right-3 top-3">
+          <div class="absolute left-3 bottom-3">
             <cm-badge [variant]="etatVariant" size="sm">{{ etatLabel }}</cm-badge>
           </div>
         }
+
+        <button
+          type="button"
+          (click)="onToggleFavorite($event)"
+          [attr.aria-label]="isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow-soft backdrop-blur-sm transition hover:scale-105 hover:bg-white dark:bg-slate-900/90 dark:text-slate-300"
+          [class.text-rose-500]="isFav"
+          [class.dark:text-rose-400]="isFav"
+        >
+          <svg class="h-4 w-4" [attr.fill]="isFav ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+        </button>
       </a>
 
       <div class="flex flex-1 flex-col p-4">
@@ -64,9 +78,20 @@ import { BadgeComponent, BadgeVariant } from '../badge/badge.component';
           {{ formattedPrix }}
         </p>
 
+        @if (etatProduitLabel) {
+          <p class="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            État : {{ etatProduitLabel }}
+          </p>
+        }
+
         <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
           <span class="truncate font-medium">{{ annonce.vendeur.nom }}</span>
-          <span class="shrink-0">{{ relativeDate }}</span>
+          <span class="shrink-0">
+            @if ((annonce.nombreVues ?? 0) > 0) {
+              {{ annonce.nombreVues }} vues ·
+            }
+            {{ relativeDate }}
+          </span>
         </div>
       </div>
     </article>
@@ -76,7 +101,18 @@ export class AnnonceCardComponent {
   @Input({ required: true }) annonce!: AnnonceResponse;
   @Input() showModerationBadge = false;
 
+  private readonly favorisService = inject(FavorisService);
   readonly imageBroken = signal(false);
+
+  get isFav(): boolean {
+    return this.favorisService.isFavorite(this.annonce.id);
+  }
+
+  onToggleFavorite(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.favorisService.toggleFavorite(this.annonce);
+  }
 
   get primaryPhotoUrl(): string | null {
     if (!this.annonce?.photos?.length) {
@@ -86,11 +122,15 @@ export class AnnonceCardComponent {
     return sorted[0]?.url ?? null;
   }
 
+  get etatProduitLabel(): string | null {
+    return this.annonce.etatProduit ? ETAT_PRODUIT_LABELS[this.annonce.etatProduit] : null;
+  }
+
   get formattedPrix(): string {
     return `${new Intl.NumberFormat('fr-FR', {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-    }).format(this.annonce.prix)} DH`;
+    }).format(this.annonce.prix)} MAD`;
   }
 
   get relativeDate(): string {

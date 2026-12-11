@@ -12,6 +12,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByAnnonceId(Long annonceId);
 
+    boolean existsByAnnonceIdAndEtudiantId(Long annonceId, Long etudiantId);
+
     void deleteByAnnonceId(Long annonceId);
 
     @Query("""

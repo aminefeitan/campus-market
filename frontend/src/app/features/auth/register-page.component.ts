@@ -37,7 +37,7 @@ const passwordsMatchValidator: ValidatorFn = (group: AbstractControl): Validatio
       <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-elevated dark:border-slate-800 dark:bg-slate-900 sm:p-10">
         <div class="border-b border-slate-100 pb-6 dark:border-slate-800">
           <span class="inline-flex rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 dark:bg-primary-950/60 dark:text-primary-300">
-            Compte étudiant ENSIAD
+            Compte étudiant ENSIASD
           </span>
           <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Créer un compte CampusMarket

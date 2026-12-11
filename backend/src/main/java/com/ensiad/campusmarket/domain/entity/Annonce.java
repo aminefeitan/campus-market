@@ -1,6 +1,7 @@
 package com.ensiad.campusmarket.domain.entity;
 
 import com.ensiad.campusmarket.domain.enums.EtatAnnonce;
+import com.ensiad.campusmarket.domain.enums.EtatProduit;
 import com.ensiad.campusmarket.domain.enums.StatutModeration;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -52,6 +53,13 @@ public class Annonce {
     private EtatAnnonce etat = EtatAnnonce.DISPONIBLE;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "etat_produit", nullable = false, length = 20)
+    private EtatProduit etatProduit = EtatProduit.BON_ETAT;
+
+    @Column(name = "nombre_vues", nullable = false)
+    private long nombreVues = 0L;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "statut_moderation", nullable = false, length = 20)
     private StatutModeration statutModeration = StatutModeration.EN_ATTENTE;
 
@@ -78,6 +86,9 @@ public class Annonce {
         }
         if (this.etat == null) {
             this.etat = EtatAnnonce.DISPONIBLE;
+        }
+        if (this.etatProduit == null) {
+            this.etatProduit = EtatProduit.BON_ETAT;
         }
         if (this.statutModeration == null) {
             this.statutModeration = StatutModeration.EN_ATTENTE;
@@ -186,5 +197,21 @@ public class Annonce {
 
     public void setPhotos(List<Photo> photos) {
         this.photos = photos;
+    }
+
+    public EtatProduit getEtatProduit() {
+        return etatProduit;
+    }
+
+    public void setEtatProduit(EtatProduit etatProduit) {
+        this.etatProduit = etatProduit;
+    }
+
+    public long getNombreVues() {
+        return nombreVues;
+    }
+
+    public void setNombreVues(long nombreVues) {
+        this.nombreVues = nombreVues;
     }
 }

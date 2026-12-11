@@ -42,7 +42,7 @@ import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.com
             Catalogue des annonces
           </h1>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Articles validés et disponibles sur le campus ENSIAD.
+            Articles validés et disponibles sur le campus ENSIASD.
           </p>
         </div>
 

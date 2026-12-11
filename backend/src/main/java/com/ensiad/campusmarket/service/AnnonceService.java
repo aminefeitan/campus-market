@@ -6,6 +6,7 @@ import com.ensiad.campusmarket.domain.entity.Etudiant;
 import com.ensiad.campusmarket.domain.entity.Photo;
 import com.ensiad.campusmarket.domain.entity.Reservation;
 import com.ensiad.campusmarket.domain.enums.EtatAnnonce;
+import com.ensiad.campusmarket.domain.enums.EtatProduit;
 import com.ensiad.campusmarket.domain.enums.StatutModeration;
 import com.ensiad.campusmarket.dto.annonce.AnnonceRequest;
 import com.ensiad.campusmarket.dto.annonce.AnnonceResponse;
@@ -13,8 +14,11 @@ import com.ensiad.campusmarket.dto.annonce.ChangerEtatRequest;
 import com.ensiad.campusmarket.dto.error.FieldErrorDetail;
 import com.ensiad.campusmarket.exception.BusinessException;
 import com.ensiad.campusmarket.repository.AnnonceRepository;
+import com.ensiad.campusmarket.repository.AvisRepository;
 import com.ensiad.campusmarket.repository.CategorieRepository;
+import com.ensiad.campusmarket.repository.ConsultationAnnonceRepository;
 import com.ensiad.campusmarket.repository.EtudiantRepository;
+import com.ensiad.campusmarket.repository.FavoriRepository;
 import com.ensiad.campusmarket.repository.ReservationRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -33,6 +37,9 @@ public class AnnonceService {
     private final CategorieRepository categorieRepository;
     private final EtudiantRepository etudiantRepository;
     private final ReservationRepository reservationRepository;
+    private final AvisRepository avisRepository;
+    private final FavoriRepository favoriRepository;
+    private final ConsultationAnnonceRepository consultationAnnonceRepository;
     private final PhotoStorageService photoStorageService;
 
     public AnnonceService(
@@ -40,11 +47,17 @@ public class AnnonceService {
             CategorieRepository categorieRepository,
             EtudiantRepository etudiantRepository,
             ReservationRepository reservationRepository,
+            AvisRepository avisRepository,
+            FavoriRepository favoriRepository,
+            ConsultationAnnonceRepository consultationAnnonceRepository,
             PhotoStorageService photoStorageService) {
         this.annonceRepository = annonceRepository;
         this.categorieRepository = categorieRepository;
         this.etudiantRepository = etudiantRepository;
         this.reservationRepository = reservationRepository;
+        this.avisRepository = avisRepository;
+        this.favoriRepository = favoriRepository;
+        this.consultationAnnonceRepository = consultationAnnonceRepository;
         this.photoStorageService = photoStorageService;
     }
 
@@ -66,6 +79,7 @@ public class AnnonceService {
             annonce.setDescription(request.description().trim());
             annonce.setPrix(request.prix());
             annonce.setEtat(EtatAnnonce.DISPONIBLE);
+            annonce.setEtatProduit(request.etatProduit() != null ? request.etatProduit() : EtatProduit.BON_ETAT);
             annonce.setStatutModeration(StatutModeration.EN_ATTENTE);
             annonce.setVendeur(vendeur);
             annonce.setCategorie(categorie);
@@ -100,6 +114,9 @@ public class AnnonceService {
         annonce.setTitre(request.titre().trim());
         annonce.setDescription(request.description().trim());
         annonce.setPrix(request.prix());
+        if (request.etatProduit() != null) {
+            annonce.setEtatProduit(request.etatProduit());
+        }
         annonce.setCategorie(categorie);
 
         if (annonce.getStatutModeration() == StatutModeration.VALIDEE
@@ -137,6 +154,9 @@ public class AnnonceService {
         verifyOwnership(annonce, vendeurId);
 
         List<String> photoUrls = annonce.getPhotos().stream().map(Photo::getUrl).toList();
+        consultationAnnonceRepository.deleteByAnnonceId(annonceId);
+        favoriRepository.deleteByAnnonceId(annonceId);
+        avisRepository.deleteByAnnonceId(annonceId);
         reservationRepository.deleteByAnnonceId(annonceId);
         annonceRepository.delete(annonce);
         annonceRepository.flush();

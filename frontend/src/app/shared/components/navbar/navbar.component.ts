@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { FavorisService } from '../../../core/services/favoris.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { BadgeComponent } from '../badge/badge.component';
@@ -10,13 +12,13 @@ import { ButtonComponent } from '../button/button.component';
 @Component({
   selector: 'cm-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, ButtonComponent, BadgeComponent],
+  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive, ButtonComponent, BadgeComponent],
   template: `
     <header
       class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90"
     >
-      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center gap-6">
+      <div class="mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div class="flex shrink-0 items-center gap-5">
           <a routerLink="/" class="flex items-center gap-2.5">
             <span
               class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white shadow-soft"
@@ -34,12 +36,12 @@ import { ButtonComponent } from '../button/button.component';
                 Campus<span class="text-primary-600 dark:text-primary-400">Market</span>
               </span>
               <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                ENSIAD
+                ENSIASD
               </span>
             </div>
           </a>
 
-          <nav class="hidden items-center gap-1 md:flex" aria-label="Navigation principale">
+          <nav class="hidden items-center gap-1 whitespace-nowrap md:flex" aria-label="Navigation principale">
             <a
               routerLink="/"
               routerLinkActive="bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300"
@@ -54,6 +56,18 @@ import { ButtonComponent } from '../button/button.component';
               class="rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               Catalogue
+            </a>
+            <a
+              routerLink="/favoris"
+              routerLinkActive="bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300"
+              class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            >
+              Favoris
+              @if (favorisService.favorisCount() > 0) {
+                <span class="rounded-full bg-primary-100 px-1.5 py-0.5 text-[10px] font-bold text-primary-700 dark:bg-primary-900/60 dark:text-primary-300">
+                  {{ favorisService.favorisCount() }}
+                </span>
+              }
             </a>
 
             @if (authService.isEtudiant()) {
@@ -85,7 +99,32 @@ import { ButtonComponent } from '../button/button.component';
           </nav>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <form (ngSubmit)="onQuickSearch()" class="hidden w-48 shrink-0 2xl:flex">
+          <div class="relative w-full">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input
+              type="search"
+              [(ngModel)]="quickSearchTerm"
+              name="quickSearchTerm"
+              placeholder="Rechercher un article..."
+              aria-label="Recherche rapide"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            />
+          </div>
+        </form>
+
+        <div class="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+          <a
+            routerLink="/catalogue"
+            aria-label="Rechercher dans le catalogue"
+            class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 2xl:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          </a>
           <button
             type="button"
             (click)="themeService.toggle()"
@@ -142,7 +181,7 @@ import { ButtonComponent } from '../button/button.component';
                 >
                   {{ authService.userInitials() }}
                 </span>
-                <span class="max-w-[130px] truncate">{{ authService.currentUser()?.nom }}</span>
+                <span class="max-w-[160px] truncate">{{ authService.currentUser()?.nom }}</span>
                 @if (authService.isAdmin()) {
                   <cm-badge variant="primary" size="sm">Admin</cm-badge>
                 }
@@ -257,11 +296,21 @@ import { ButtonComponent } from '../button/button.component';
 })
 export class NavbarComponent {
   readonly authService = inject(AuthService);
+  readonly favorisService = inject(FavorisService);
   readonly themeService = inject(ThemeService);
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
 
   readonly mobileOpen = signal(false);
+  quickSearchTerm = '';
+
+  onQuickSearch(): void {
+    const motCle = this.quickSearchTerm.trim();
+    this.mobileOpen.set(false);
+    void this.router.navigate(['/catalogue'], {
+      queryParams: motCle ? { motCle } : {},
+    });
+  }
 
   onLogout(): void {
     this.mobileOpen.set(false);

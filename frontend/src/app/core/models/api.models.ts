@@ -4,7 +4,15 @@ import { FormGroup } from '@angular/forms';
 export type UserRole = 'ROLE_ETUDIANT' | 'ROLE_ADMIN';
 
 export type EtatAnnonce = 'DISPONIBLE' | 'RESERVEE' | 'VENDUE';
+export type EtatProduit = 'NEUF' | 'COMME_NEUF' | 'BON_ETAT' | 'ETAT_CORRECT';
 export type StatutModeration = 'EN_ATTENTE' | 'VALIDEE' | 'REJETEE';
+
+export const ETAT_PRODUIT_LABELS: Record<EtatProduit, string> = {
+  NEUF: 'Neuf',
+  COMME_NEUF: 'Comme neuf',
+  BON_ETAT: 'Bon état',
+  ETAT_CORRECT: 'État correct',
+};
 export type MotifSignalement = 'CONTENU_INTERDIT' | 'ARNAQUE' | 'DOUBLON' | 'AUTRE';
 export type StatutSignalement = 'OUVERT' | 'TRAITE';
 export type DecisionModeration = 'VALIDER' | 'REJETER' | 'BANNIR';
@@ -83,7 +91,9 @@ export interface AnnonceResponse {
   datePublication: string;
   dateVente: string | null;
   etat: EtatAnnonce;
+  etatProduit?: EtatProduit;
   statutModeration: StatutModeration;
+  nombreVues?: number;
   version: number;
   categorie: CategorieResponse;
   vendeur: VendeurResumeResponse;
@@ -150,6 +160,44 @@ export interface SignalementAdminResponse {
 
 export interface DecisionModerationRequest {
   decision: DecisionModeration;
+}
+
+export interface AvisRequest {
+  note: number;
+  commentaire: string;
+}
+
+export interface AvisResponse {
+  id: number;
+  note: number;
+  commentaire: string;
+  achatVerifie: boolean;
+  dateCreation: string;
+  dateModification: string | null;
+  annonceId: number;
+  auteurId: number;
+  auteurNom: string;
+  auteurFiliere: string | null;
+}
+
+export interface AvisSummaryResponse {
+  moyenneNote: number;
+  totalAvis: number;
+  distribution: Record<number, number>;
+  vendeurMoyenneNote: number;
+  vendeurTotalAvis: number;
+  avis: AvisResponse[];
+}
+
+export interface AdminUserResponse {
+  id: number;
+  nom: string;
+  email: string;
+  telephone: string;
+  filiere: string;
+  anneeScolaire: string;
+  banni: boolean;
+  dateInscription: string;
 }
 
 export interface StatCountItem {
