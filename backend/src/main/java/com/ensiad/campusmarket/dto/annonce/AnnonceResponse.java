@@ -2,6 +2,7 @@ package com.ensiad.campusmarket.dto.annonce;
 
 import com.ensiad.campusmarket.domain.entity.Annonce;
 import com.ensiad.campusmarket.domain.enums.EtatAnnonce;
+import com.ensiad.campusmarket.domain.enums.EtatProduit;
 import com.ensiad.campusmarket.domain.enums.StatutModeration;
 import com.ensiad.campusmarket.dto.categorie.CategorieResponse;
 
@@ -17,7 +18,9 @@ public record AnnonceResponse(
         Instant datePublication,
         Instant dateVente,
         EtatAnnonce etat,
+        EtatProduit etatProduit,
         StatutModeration statutModeration,
+        long nombreVues,
         Long version,
         CategorieResponse categorie,
         VendeurResumeResponse vendeur,
@@ -32,7 +35,9 @@ public record AnnonceResponse(
                 annonce.getDatePublication(),
                 annonce.getDateVente(),
                 annonce.getEtat(),
+                annonce.getEtatProduit(),
                 annonce.getStatutModeration(),
+                annonce.getNombreVues(),
                 annonce.getVersion(),
                 CategorieResponse.from(annonce.getCategorie()),
                 VendeurResumeResponse.from(annonce.getVendeur()),

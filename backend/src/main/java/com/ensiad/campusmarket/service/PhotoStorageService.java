@@ -31,23 +31,27 @@ public class PhotoStorageService {
     public static final int MIN_PHOTOS = 1;
     public static final int MAX_PHOTOS = 5;
     public static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024;
-    private static final Pattern SAFE_FILENAME_PATTERN =
-            Pattern.compile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.(jpg|png|webp)$");
+    private static final Pattern SAFE_FILENAME_PATTERN = Pattern
+            .compile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.(jpg|png|webp)$");
 
     private final Path uploadDir;
 
-    public PhotoStorageService(@Value("${campusmarket.storage.upload-dir:/var/campusmarket/uploads/photos}") String uploadDirRaw) {
+    public PhotoStorageService(
+            @Value("${campusmarket.storage.upload-dir:/var/campusmarket/uploads/photos}") String uploadDirRaw) {
         this.uploadDir = Paths.get(uploadDirRaw).toAbsolutePath().normalize();
         try {
             Files.createDirectories(this.uploadDir);
         } catch (IOException ex) {
-            throw new IllegalStateException("Impossible d'initialiser le répertoire de stockage des photos : " + this.uploadDir, ex);
+            throw new IllegalStateException(
+                    "Impossible d'initialiser le répertoire de stockage des photos : " + this.uploadDir, ex);
         }
     }
 
     /**
-     * Valide et stocke atomiquement entre 1 et 5 photos (jpg/png/webp, <= 5 Mo, vérification magic bytes).
-     * Si une seule photo est invalide ou échoue, toutes les photos déjà écrites pour ce lot sont supprimées.
+     * Valide et stocke atomiquement entre 1 et 5 photos (jpg/png/webp, <= 5 Mo,
+     * vérification magic bytes).
+     * Si une seule photo est invalide ou échoue, toutes les photos déjà écrites
+     * pour ce lot sont supprimées.
      */
     public List<String> storeAll(List<MultipartFile> files) {
         if (files == null || files.size() < MIN_PHOTOS || files.size() > MAX_PHOTOS) {
@@ -55,8 +59,7 @@ public class PhotoStorageService {
                     HttpStatus.BAD_REQUEST,
                     "PHOTOS_NOMBRE_INVALIDE",
                     "Vous devez fournir entre 1 et 5 photos.",
-                    List.of(new FieldErrorDetail("photos", "Vous devez fournir entre 1 et 5 photos."))
-            );
+                    List.of(new FieldErrorDetail("photos", "Vous devez fournir entre 1 et 5 photos.")));
         }
 
         List<ValidatedPhoto> validated = new ArrayList<>(files.size());
@@ -97,8 +100,7 @@ public class PhotoStorageService {
             throw new BusinessException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "STOCKAGE_PHOTO_ERREUR",
-                    "Erreur lors de l'enregistrement des photos."
-            );
+                    "Erreur lors de l'enregistrement des photos.");
         }
     }
 
@@ -118,8 +120,31 @@ public class PhotoStorageService {
             throw new BusinessException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "STOCKAGE_PHOTO_ERREUR",
-                    "Impossible d'écrire la photo de démonstration."
-            );
+                    "Impossible d'écrire la photo de démonstration.");
+        }
+    }
+
+    public String storeImageBytes(byte[] content) {
+        if (content == null || content.length == 0) {
+            throw photoValidationError("Le fichier image est vide.");
+        }
+        if (content.length > MAX_FILE_SIZE_BYTES) {
+            throw photoValidationError("Chaque photo ne doit pas dépasser 5 Mo.");
+        }
+        String extension = detectImageExtension(content);
+        if (extension == null) {
+            throw photoValidationError("Format d'image invalide (autorisés : JPG, PNG, WebP).");
+        }
+        String filename = UUID.randomUUID() + extension;
+        Path target = resolveSafePath(filename);
+        try {
+            Files.write(target, content);
+            return "/photos/" + filename;
+        } catch (IOException ex) {
+            throw new BusinessException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "STOCKAGE_PHOTO_ERREUR",
+                    "Impossible d'enregistrer l'image.");
         }
     }
 
@@ -215,8 +240,7 @@ public class PhotoStorageService {
                 HttpStatus.BAD_REQUEST,
                 "PHOTO_INVALIDE",
                 message,
-                List.of(new FieldErrorDetail("photos", message))
-        );
+                List.of(new FieldErrorDetail("photos", message)));
     }
 
     private record ValidatedPhoto(String filename, byte[] bytes) {

@@ -1,61 +1,61 @@
 {
-  "hash": "3ec061d7",
-  "configHash": "dd24d9c8",
-  "lockfileHash": "07cb83ae",
-  "browserHash": "c4a838dc",
+  "hash": "ab405ae2",
+  "configHash": "dbcb72b6",
+  "lockfileHash": "f40b8d70",
+  "browserHash": "a85fac07",
   "optimized": {
     "@angular/common": {
       "src": "../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "49118584",
+      "fileHash": "d12abf54",
       "needsInterop": false
     },
     "@angular/common/http": {
       "src": "../../../../../node_modules/@angular/common/fesm2022/http.mjs",
       "file": "@angular_common_http.js",
-      "fileHash": "39a3b941",
+      "fileHash": "2818ab09",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "a3d74967",
+      "fileHash": "4ded7dea",
       "needsInterop": false
     },
     "@angular/core/rxjs-interop": {
       "src": "../../../../../node_modules/@angular/core/fesm2022/rxjs-interop.mjs",
       "file": "@angular_core_rxjs-interop.js",
-      "fileHash": "65ec06e8",
+      "fileHash": "3da196c6",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "99555f43",
+      "fileHash": "cf199cdc",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "64e27d7b",
+      "fileHash": "7286d6e1",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "2c154875",
+      "fileHash": "d948e105",
       "needsInterop": false
     },
     "ng2-charts": {
       "src": "../../../../../node_modules/ng2-charts/fesm2022/ng2-charts.mjs",
       "file": "ng2-charts.js",
-      "fileHash": "46dbd438",
+      "fileHash": "5fe83aa5",
       "needsInterop": false
     },
     "rxjs": {
       "src": "../../../../../node_modules/rxjs/dist/esm5/index.js",
       "file": "rxjs.js",
-      "fileHash": "9f264a55",
+      "fileHash": "aed65deb",
       "needsInterop": false
     }
   },

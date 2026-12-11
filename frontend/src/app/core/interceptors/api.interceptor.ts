@@ -27,14 +27,20 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   const isApiOrPhoto = req.url.startsWith('/api') || req.url.startsWith('/photos');
   let modifiedReq = isApiOrPhoto ? req.clone({ withCredentials: true }) : req;
 
-  if (req.url.startsWith('/api') && MUTATING_METHODS.has(req.method.toUpperCase())) {
-    const xsrfToken = readCookie(document.cookie ?? '', 'XSRF-TOKEN');
-    if (xsrfToken && !modifiedReq.headers.has('X-XSRF-TOKEN')) {
-      modifiedReq = modifiedReq.clone({
-        setHeaders: {
-          'X-XSRF-TOKEN': xsrfToken,
-        },
-      });
+  if (req.url.startsWith('/api')) {
+    const headers: Record<string, string> = {};
+    const tabToken = sessionStorage.getItem('cm_tab_token');
+    if (tabToken && !modifiedReq.headers.has('X-CM-Tab-Token')) {
+      headers['X-CM-Tab-Token'] = tabToken;
+    }
+    if (MUTATING_METHODS.has(req.method.toUpperCase())) {
+      const xsrfToken = readCookie(document.cookie ?? '', 'XSRF-TOKEN');
+      if (xsrfToken && !modifiedReq.headers.has('X-XSRF-TOKEN')) {
+        headers['X-XSRF-TOKEN'] = xsrfToken;
+      }
+    }
+    if (Object.keys(headers).length > 0) {
+      modifiedReq = modifiedReq.clone({ setHeaders: headers });
     }
   }
 

@@ -26,6 +26,8 @@ public interface SignalementRepository extends JpaRepository<Signalement, Long> 
 
     List<Signalement> findByAnnonceVendeurIdAndStatut(Long vendeurId, StatutSignalement statut);
 
+    void deleteByAnnonceId(Long annonceId);
+
     long countByAuteurId(Long auteurId);
 
     long countByStatut(StatutSignalement statut);

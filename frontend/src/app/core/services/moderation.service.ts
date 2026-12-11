@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  AdminUserResponse,
   AnnonceResponse,
   DecisionModeration,
   DecisionModerationRequest,
@@ -44,5 +45,21 @@ export class ModerationService {
   deciderAnnonce(id: number, decision: DecisionModeration): Observable<AnnonceResponse> {
     const payload: DecisionModerationRequest = { decision };
     return this.http.post<AnnonceResponse>(`/api/admin/annonces/${id}/decision`, payload);
+  }
+
+  supprimerAnnonce(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/annonces/${id}`);
+  }
+
+  listUtilisateurs(): Observable<AdminUserResponse[]> {
+    return this.http.get<AdminUserResponse[]>('/api/admin/utilisateurs');
+  }
+
+  bannirUtilisateur(id: number): Observable<AdminUserResponse> {
+    return this.http.post<AdminUserResponse>(`/api/admin/utilisateurs/${id}/bannir`, {});
+  }
+
+  debannirUtilisateur(id: number): Observable<AdminUserResponse> {
+    return this.http.post<AdminUserResponse>(`/api/admin/utilisateurs/${id}/debannir`, {});
   }
 }

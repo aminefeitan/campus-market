@@ -11,6 +11,7 @@ import {
 } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { CatalogueService } from '../../core/services/catalogue.service';
+import { FavorisService } from '../../core/services/favoris.service';
 import { AnnonceCardComponent } from '../../shared/components/annonce-card/annonce-card.component';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -42,11 +43,11 @@ interface CategoryTile {
       <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent-400/20 blur-3xl"></div>
       <div class="pointer-events-none absolute -bottom-24 left-12 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl"></div>
 
-      <div class="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <div class="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <div class="max-w-3xl">
           <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-primary-50 backdrop-blur-sm">
             <span class="h-2 w-2 rounded-full bg-accent-400"></span>
-            Plateforme étudiante ENSIAD · Zéro frais
+            Plateforme étudiante ENSIASD · Zéro frais
           </span>
 
           <h1 class="mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl">
@@ -82,15 +83,15 @@ interface CategoryTile {
 
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <a routerLink="/catalogue">
-              <cm-button variant="accent" size="md">Explorer le catalogue</cm-button>
+              <cm-button variant="accent" size="md">Explorer les annonces</cm-button>
             </a>
             @if (authService.isEtudiant()) {
               <a routerLink="/publier">
-                <cm-button variant="outline" size="md">Publier une annonce</cm-button>
+                <cm-button variant="outline" size="md">Vendre un article</cm-button>
               </a>
             } @else if (!authService.isAuthenticated()) {
               <a routerLink="/inscription">
-                <cm-button variant="outline" size="md">Créer un compte étudiant</cm-button>
+                <cm-button variant="outline" size="md">Vendre un article</cm-button>
               </a>
             }
           </div>
@@ -122,7 +123,7 @@ interface CategoryTile {
           <cm-kpi-card
             label="Étudiants inscrits"
             [value]="animatedEtudiants()"
-            subtitle="Membres actifs de l'ENSIAD"
+            subtitle="Membres actifs de l'ENSIASD"
             tone="accent"
           />
           <cm-kpi-card
@@ -211,7 +212,7 @@ interface CategoryTile {
         <div class="mt-6">
           <cm-empty-state
             title="Aucune annonce disponible pour le moment"
-            description="Soyez le premier étudiant à publier un article sur CampusMarket ENSIAD."
+            description="Soyez le premier étudiant à publier un article sur CampusMarket ENSIASD."
             [actionLabel]="authService.isEtudiant() ? 'Publier une annonce' : 'Explorer le catalogue'"
             (action)="onEmptyCta()"
           />
@@ -224,6 +225,27 @@ interface CategoryTile {
         </div>
       }
     </section>
+
+    <!-- Récemment consultées -->
+    @if (favorisService.recentViewed().length > 0) {
+      <section class="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+              Récemment consultées
+            </h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Reprenez votre recherche là où vous l'avez laissée.
+            </p>
+          </div>
+        </div>
+        <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          @for (annonce of favorisService.recentViewed().slice(0, 4); track annonce.id) {
+            <cm-annonce-card [annonce]="annonce" />
+          }
+        </div>
+      </section>
+    }
 
     <!-- Comment ça marche + Confiance -->
     <section class="border-t border-slate-200/80 bg-white py-14 dark:border-slate-800 dark:bg-slate-900/50">
@@ -263,7 +285,7 @@ interface CategoryTile {
                   3
                 </span>
                 <h3 class="mt-4 text-sm font-bold text-slate-900 dark:text-white">
-                  Échangez à l'ENSIAD
+                  Échangez à l'ENSIASD
                 </h3>
                 <p class="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                   Remise en main propre sur le campus sans commission ni frais de livraison.
@@ -300,6 +322,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly catalogueService = inject(CatalogueService);
   readonly authService = inject(AuthService);
+  readonly favorisService = inject(FavorisService);
 
   readonly loading = signal(true);
   readonly errorMessage = signal<string | null>(null);

@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -63,5 +64,12 @@ public class AdminModerationController {
             @PathVariable Long id,
             @Valid @RequestBody DecisionModerationRequest request) {
         return ResponseEntity.ok(moderationService.deciderSurAnnonce(id, request.decision()));
+    }
+
+    @DeleteMapping("/annonces/{id}")
+    @Operation(summary = "Supprime définitivement une annonce inappropriée et ses photos")
+    public ResponseEntity<Void> supprimerAnnonce(@PathVariable Long id) {
+        moderationService.supprimerAnnonce(id);
+        return ResponseEntity.noContent().build();
     }
 }

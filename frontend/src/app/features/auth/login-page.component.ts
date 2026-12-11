@@ -18,7 +18,7 @@ import { InputComponent } from '../../shared/components/input/input.component';
         <div class="hidden flex-col justify-between bg-gradient-to-br from-primary-600 via-primary-700 to-indigo-900 p-8 text-white md:col-span-2 md:flex">
           <div>
             <span class="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
-              CampusMarket ENSIAD
+              CampusMarket ENSIASD
             </span>
             <h1 class="mt-6 text-2xl font-extrabold leading-tight">
               Bon retour sur le marché étudiant
@@ -57,35 +57,41 @@ import { InputComponent } from '../../shared/components/input/input.component';
           }
 
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-5" novalidate>
-            <cm-input
-              label="Adresse e-mail"
-              type="email"
-              placeholder="prenom.nom@ensiad.ma"
-              autocomplete="email"
-              [required]="true"
-              formControlName="email"
-              [error]="fieldError('email')"
-            />
+            <div>
+              <cm-input
+                label="Adresse e-mail"
+                type="email"
+                placeholder="prenom.nom@ensiasd.ma"
+                autocomplete="email"
+                [required]="true"
+                formControlName="email"
+                [error]="fieldError('email')"
+              />
+            </div>
 
-            <cm-input
-              label="Mot de passe"
-              type="password"
-              placeholder="Votre mot de passe"
-              autocomplete="current-password"
-              [required]="true"
-              formControlName="motDePasse"
-              [error]="fieldError('motDePasse')"
-            />
+            <div>
+              <cm-input
+                label="Mot de passe"
+                type="password"
+                placeholder="Votre mot de passe"
+                autocomplete="current-password"
+                [required]="true"
+                formControlName="motDePasse"
+                [error]="fieldError('motDePasse')"
+              />
+            </div>
 
-            <cm-button
-              type="submit"
-              variant="primary"
-              size="lg"
-              [fullWidth]="true"
-              [loading]="submitting()"
-            >
-              Se connecter
-            </cm-button>
+            <div class="pt-2">
+              <cm-button
+                type="submit"
+                variant="primary"
+                size="lg"
+                [fullWidth]="true"
+                [loading]="submitting()"
+              >
+                Se connecter
+              </cm-button>
+            </div>
           </form>
 
           <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">

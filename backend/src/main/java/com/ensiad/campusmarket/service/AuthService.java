@@ -9,6 +9,8 @@ import com.ensiad.campusmarket.dto.error.FieldErrorDetail;
 import com.ensiad.campusmarket.exception.BusinessException;
 import com.ensiad.campusmarket.repository.EtudiantRepository;
 import com.ensiad.campusmarket.repository.UtilisateurRepository;
+import com.ensiad.campusmarket.security.TabSessionService;
+import com.ensiad.campusmarket.security.TabTokenAuthFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -36,6 +38,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
     private final SessionRegistry sessionRegistry;
+    private final TabSessionService tabSessionService;
 
     public AuthService(
             UtilisateurRepository utilisateurRepository,
@@ -43,13 +46,15 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository,
-            SessionRegistry sessionRegistry) {
+            SessionRegistry sessionRegistry,
+            TabSessionService tabSessionService) {
         this.utilisateurRepository = utilisateurRepository;
         this.etudiantRepository = etudiantRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
         this.sessionRegistry = sessionRegistry;
+        this.tabSessionService = tabSessionService;
     }
 
     @Transactional
@@ -139,10 +144,19 @@ public class AuthService {
             sessionRegistry.registerNewSession(session.getId(), authentication.getPrincipal());
         }
 
+        String tabToken = tabSessionService.createSession(authentication);
+        httpResponse.setHeader(TabTokenAuthFilter.TAB_TOKEN_HEADER, tabToken);
+
         return UtilisateurResponse.from(utilisateur);
     }
 
     public void logout(HttpServletRequest httpRequest) {
+        String tabToken = httpRequest.getHeader(TabTokenAuthFilter.TAB_TOKEN_HEADER);
+        if (tabToken != null && !tabToken.isBlank()) {
+            tabSessionService.removeSession(tabToken);
+            SecurityContextHolder.clearContext();
+            return;
+        }
         HttpSession session = httpRequest.getSession(false);
         if (session != null) {
             sessionRegistry.removeSessionInformation(session.getId());

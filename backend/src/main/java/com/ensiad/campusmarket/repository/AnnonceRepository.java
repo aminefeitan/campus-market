@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -18,6 +19,10 @@ public interface AnnonceRepository extends JpaRepository<Annonce, Long>, JpaSpec
 
     @EntityGraph(attributePaths = {"photos", "categorie", "vendeur"})
     Optional<Annonce> findWithDetailsById(Long id);
+
+    @Modifying
+    @Query("UPDATE Annonce a SET a.nombreVues = a.nombreVues + 1 WHERE a.id = :id")
+    void incrementNombreVues(@Param("id") Long id);
 
     @EntityGraph(attributePaths = {"photos", "categorie", "vendeur"})
     List<Annonce> findByVendeurIdOrderByDatePublicationDesc(Long vendeurId);

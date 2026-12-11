@@ -129,6 +129,8 @@ type EtatFilter = 'ALL' | EtatAnnonce;
                       </span>
                       <span>·</span>
                       <span>Publiée le {{ formatDate(annonce.datePublication) }}</span>
+                      <span>·</span>
+                      <span>{{ annonce.nombreVues ?? 0 }} vue{{ (annonce.nombreVues ?? 0) > 1 ? 's' : '' }}</span>
                     </div>
                   </div>
                 </div>

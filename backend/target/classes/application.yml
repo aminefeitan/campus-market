@@ -51,7 +51,7 @@ campusmarket:
   storage:
     upload-dir: ${UPLOAD_DIR:/var/campusmarket/uploads/photos}
   admin:
-    nom: ${ADMIN_NOM:Administrateur ENSIAD}
-    email: ${ADMIN_EMAIL:}
-    password: ${ADMIN_PASSWORD:}
-    telephone: ${ADMIN_TELEPHONE:+212600000000}
+    nom: Administrateur ENSIAD
+    email: admin@ensiad.ma
+    password: "ChangeMeAdmin123!"
+    telephone: "+212600000000"

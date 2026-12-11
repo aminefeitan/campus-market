@@ -1,13 +1,14 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AnnonceResponse, ChangerEtatRequest, EtatAnnonce } from '../models/api.models';
+import { AnnonceResponse, ChangerEtatRequest, EtatAnnonce, EtatProduit } from '../models/api.models';
 
 export interface AnnoncePayload {
   titre: string;
   description: string;
   prix: number;
   categorieId: number;
+  etatProduit?: EtatProduit;
 }
 
 @Injectable({ providedIn: 'root' })
