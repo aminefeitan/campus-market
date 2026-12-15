@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://VOTRE-BACKEND.onrender.com/api/$1"
+    },
+    {
+      "source": "/photos/(.*)",
+      "destination": "https://VOTRE-BACKEND.onrender.com/photos/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
