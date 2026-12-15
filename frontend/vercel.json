@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://VOTRE-BACKEND.onrender.com/api/$1"
+      "destination": "https://campusmarket-backend.onrender.com/api/$1"
     },
     {
       "source": "/photos/(.*)",
-      "destination": "https://VOTRE-BACKEND.onrender.com/photos/$1"
+      "destination": "https://campusmarket-backend.onrender.com/photos/$1"
     },
     {
       "source": "/(.*)",
