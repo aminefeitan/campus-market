@@ -40,7 +40,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @Operation(summary = "Inscrit un nouvel étudiant")
+    @Operation(summary = "Inscrit un nouvel étudiant", description = "Endpoint public, sans jeton CSRF.")
     public ResponseEntity<UtilisateurResponse> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }

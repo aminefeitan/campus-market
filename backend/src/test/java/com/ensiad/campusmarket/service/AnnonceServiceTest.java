@@ -11,8 +11,11 @@ import com.ensiad.campusmarket.dto.annonce.AnnonceResponse;
 import com.ensiad.campusmarket.dto.annonce.ChangerEtatRequest;
 import com.ensiad.campusmarket.exception.BusinessException;
 import com.ensiad.campusmarket.repository.AnnonceRepository;
+import com.ensiad.campusmarket.repository.AvisRepository;
 import com.ensiad.campusmarket.repository.CategorieRepository;
+import com.ensiad.campusmarket.repository.ConsultationAnnonceRepository;
 import com.ensiad.campusmarket.repository.EtudiantRepository;
+import com.ensiad.campusmarket.repository.FavoriRepository;
 import com.ensiad.campusmarket.repository.ReservationRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -46,6 +49,12 @@ class AnnonceServiceTest {
     @Mock
     private ReservationRepository reservationRepository;
     @Mock
+    private AvisRepository avisRepository;
+    @Mock
+    private FavoriRepository favoriRepository;
+    @Mock
+    private ConsultationAnnonceRepository consultationAnnonceRepository;
+    @Mock
     private PhotoStorageService photoStorageService;
 
     @InjectMocks
@@ -72,7 +81,8 @@ class AnnonceServiceTest {
                 "Casio fx-991EX",
                 "Calculatrice scientifique en excellent état pour prépa et cycle ingénieur.",
                 new BigDecimal("180.00"),
-                2L
+                2L,
+                null
         );
 
         AnnonceResponse response = annonceService.createAnnonce(1L, req, photos);
@@ -96,7 +106,8 @@ class AnnonceServiceTest {
                 "Livre Algorithmique Cormen",
                 "Édition française complète, quelques annotations légères au crayon.",
                 new BigDecimal("220.00"),
-                1L
+                1L,
+                null
         );
 
         AnnonceResponse updated = annonceService.updateAnnonce(50L, 1L, req, null);

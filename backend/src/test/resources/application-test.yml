@@ -1,6 +1,8 @@
 spring:
+  main:
+    banner-mode: off
   datasource:
-    url: jdbc:h2:mem:campusmarket_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    url: jdbc:h2:mem:campusmarket_test_${random.uuid};MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
     username: sa
     password: ""
     driver-class-name: org.h2.Driver
@@ -12,7 +14,8 @@ spring:
   sql:
     init:
       mode: always
-      schema-locations: classpath:schema-h2.sql
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
 
 campusmarket:
   demo:
@@ -24,3 +27,7 @@ campusmarket:
     email: admin.test@ensiad.ma
     password: AdminTestPassword123!
     telephone: "+212600000001"
+
+logging:
+  level:
+    root: OFF
