@@ -33,7 +33,7 @@ import static org.mockito.Mockito.reset;
 
 @SpringBootTest
 @ActiveProfiles("test")
-class ModerationServiceRollbackTest {
+class ModerationServiceRollbackIntegrationTest {
 
     @Autowired
     private ModerationService moderationService;

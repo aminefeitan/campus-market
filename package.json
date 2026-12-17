@@ -8,7 +8,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:unit": "mvn -q -f backend/pom.xml clean test \"-Dtest=*Test,!*IntegrationTest,!*SystemTest,!*PerformanceTest\" && findstr /C:\"Tests run:\" backend\\target\\surefire-reports\\*.txt",
+    "test:integration": "mvn -q -f backend/pom.xml clean test \"-Dtest=*IntegrationTest\" && findstr /C:\"Tests run:\" backend\\target\\surefire-reports\\*.txt",
+    "test:system": "mvn -q -f backend/pom.xml clean test \"-Dtest=*SystemTest\" && findstr /C:\"Tests run:\" backend\\target\\surefire-reports\\*.txt",
+    "test:performance": "mvn -q -f backend/pom.xml clean test \"-Dtest=*PerformanceTest\" && type backend\\target\\performance-summary.txt && findstr /C:\"Tests run:\" backend\\target\\surefire-reports\\*.txt",
+    "test": "mvn -q -f backend/pom.xml clean test && findstr /C:\"Tests run:\" backend\\target\\surefire-reports\\*.txt"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

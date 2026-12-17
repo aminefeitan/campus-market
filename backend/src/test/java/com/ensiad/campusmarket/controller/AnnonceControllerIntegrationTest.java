@@ -103,7 +103,8 @@ class AnnonceControllerIntegrationTest {
                 "PC Portable ThinkPad T14",
                 "Ordinateur portable 16 Go RAM, SSD 512 Go, idéal pour les TPs ENSIAD.",
                 new BigDecimal("4200.00"),
-                categorieId
+                categorieId,
+                null
         );
         MockMultipartFile jsonPart = new MockMultipartFile(
                 "annonce", "", MediaType.APPLICATION_JSON_VALUE, objectMapper.writeValueAsBytes(createReq)
