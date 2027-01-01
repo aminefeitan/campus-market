@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
-class DemoDataInitializerTest {
+class DemoDataInitializerIntegrationTest {
 
     @Autowired
     private EtudiantRepository etudiantRepository;

@@ -88,7 +88,7 @@ class AuthServiceTest {
         assertThat(captor.getValue().getMotDePasse()).isEqualTo("$2a$12$encodedHash");
         assertThat(captor.getValue().getEmail()).isEqualTo("salma.bennani@ensiad.ma");
         assertThat(response.id()).isEqualTo(42L);
-        assertThat(response.role()).isEqualTo("ETUDIANT");
+        assertThat(response.role()).isEqualTo("ROLE_ETUDIANT");
         assertThat(response.filiere()).isEqualTo("Génie Logiciel");
     }
 

@@ -58,7 +58,6 @@ class AuthAndProfilControllerIntegrationTest {
                                 "Yassine", "yassine@ensiad.ma", "short", "short", "+212611223344", "GL", "2A");
 
                 mockMvc.perform(post("/api/auth/register")
-                                .with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(invalid)))
                                 .andExpect(status().isBadRequest())
@@ -71,17 +70,15 @@ class AuthAndProfilControllerIntegrationTest {
                                 "GL", "2A");
 
                 mockMvc.perform(post("/api/auth/register")
-                                .with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(valid)))
                                 .andExpect(status().isCreated())
                                 .andExpect(jsonPath("$.email").value("yassine@ensiad.ma"))
-                                .andExpect(jsonPath("$.role").value("ETUDIANT"))
+                                .andExpect(jsonPath("$.role").value("ROLE_ETUDIANT"))
                                 .andExpect(jsonPath("$.motDePasse").doesNotExist());
 
                 // Doublon d'email -> 409
                 mockMvc.perform(post("/api/auth/register")
-                                .with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(valid)))
                                 .andExpect(status().isConflict())
@@ -98,6 +95,12 @@ class AuthAndProfilControllerIntegrationTest {
                 etudiant.setFiliere("Data Science");
                 etudiant.setAnneeScolaire("2A");
                 etudiantRepository.save(etudiant);
+
+                mockMvc.perform(post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(
+                                                new LoginRequest("nadia@ensiad.ma", "SecretPass1"))))
+                                .andExpect(status().isForbidden());
 
                 // 1. CSRF endpoint accessible (cookie généré automatiquement par Spring
                 // Security)
@@ -121,7 +124,7 @@ class AuthAndProfilControllerIntegrationTest {
                                                 new LoginRequest("nadia@ensiad.ma", "SecretPass1"))))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.email").value("nadia@ensiad.ma"))
-                                .andExpect(jsonPath("$.role").value("ETUDIANT"))
+                                .andExpect(jsonPath("$.role").value("ROLE_ETUDIANT"))
                                 .andReturn();
 
                 MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);

@@ -147,6 +147,14 @@ export CORS_ALLOWED_ORIGINS=http://localhost:4200
 ./mvnw spring-boot:run
 ```
 
+Pour démarrer le backend de démonstration sans MySQL depuis Windows CMD, à la racine du dépôt :
+
+```cmd
+mvn -f backend\pom.xml "-Dspring-boot.run.arguments=--spring.config.location=file:src/test/resources/application-test.yml --server.port=8081" spring-boot:run
+```
+
+Cette configuration utilise H2 en mémoire. Swagger est disponible sur `http://localhost:8081/swagger-ui/index.html`.
+
 #### 3. Frontend Angular
 
 ```bash
@@ -232,28 +240,21 @@ Au premier démarrage avec le profil `dev`, le système crée automatiquement :
 
 ## 🧪 Tests automatisés
 
-### Backend (JUnit 5 / Mockito)
+Les tests automatisés du backend utilisent JUnit 5, Mockito, Spring Boot et H2 en mémoire. Depuis la racine du dépôt, les commandes suivantes fonctionnent dans **Windows CMD** (Maven et Java 17+ doivent être disponibles). Elles n'affichent que le résumé des tests exécutés et réussis.
 
-```bash
-cd backend
-
-# Exécuter tous les tests
-mvn test
-
-# Exécuter un test spécifique
-mvn test -Dtest=AuthServiceTest
+```cmd
+npm run --silent test:unit
+npm run --silent test:integration
+npm run --silent test:system
+npm run --silent test:performance
 ```
 
-### Frontend (Jasmine / Karma)
+Le test système démarre l'application sur un port aléatoire et vérifie l'inscription via HTTP réel. Le test de performance mesure 20 inscriptions après 2 requêtes de chauffe; il affiche le taux de réussite, la latence moyenne/P95/maximale et le débit.
 
-```bash
-cd frontend
+Exécuter toute la suite :
 
-# Exécuter les tests unitaires
-npm test -- --watch=false --browsers=ChromeHeadless
-
-# Build de production
-npm run build
+```cmd
+npm run --silent test
 ```
 
 ---
